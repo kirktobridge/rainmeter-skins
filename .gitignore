@@ -1,0 +1,8 @@
+# never commit keys
+*.pem
+*.key
+*_rainmeter
+*_rainmeter.pub
+id_*
+desktop.ini
+__pycache__/
