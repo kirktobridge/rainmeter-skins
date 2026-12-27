@@ -1,5 +1,5 @@
 """Paints the Middle-earth theme artwork. Needs Pillow and numpy.
-Usage: python make-art.py ArdaNAS/@Resources/Themes/Middle-earth"""
+Usage: python make-art.py <output folder>"""
 import sys, math, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageChops

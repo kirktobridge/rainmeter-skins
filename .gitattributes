@@ -5,3 +5,5 @@
 *.inc text eol=crlf
 *.png binary
 *.ttf binary
+*.ps1 text eol=crlf
+*.py text eol=lf

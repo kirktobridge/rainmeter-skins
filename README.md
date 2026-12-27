@@ -1,88 +1,27 @@
-# ArdaNAS
+# Rainmeter skins
 
-A themable [Rainmeter](https://www.rainmeter.net/) skin that shows live stats from a TrueNAS SCALE server:
-status, uptime, CPU, RAM, pool usage, network and temperatures.
+My custom [Rainmeter](https://www.rainmeter.net/) skins for Windows. Each comes with a Middle-earth theme and a plain
+one called Slate.
 
-![The Middle-earth theme: healthy, warning, pool degraded and unreachable](docs/middle-earth.png)
+| Skin | Shows |
+| --- | --- |
+| [ArdaNAS](ArdaNAS/) | Live stats from a TrueNAS SCALE server, over SSH |
+| [ClaudeUsage](ClaudeUsage/) | Claude plan limits and when they reset |
+| [GitHubActions](GitHubActions/) | GitHub Actions runs in progress across your repositories |
 
-In the **Middle-earth** theme the landscape is the status light. All is quiet when the NAS is healthy, one beacon
-burns for a warning, all three are lit when something is badly wrong, and the Eye appears when the NAS can't be
-reached. Uptime follows Frodo's road: each day up is a day of the 184-day journey from Hobbiton to Mount Doom.
-The writing on the Ring glows with CPU load.
+![ArdaNAS in the Middle-earth theme: healthy, warning, pool degraded and unreachable](ArdaNAS/docs/middle-earth.png)
 
-**Slate** is the plain theme:
+## Installing a skin
 
-<img src="docs/slate.png" width="280" alt="The Slate theme">
+Each folder is a complete skin and doesn't need the others. Copy the one you want into your Rainmeter `Skins` folder,
+follow the setup in its README, then choose *Refresh all* in Rainmeter and load it.
 
-## Requirements
-
-- Windows 10 or 11 with Rainmeter 4.5 or later, and the built-in OpenSSH client
-- A NAS with SSH turned on. Built for and tested on TrueNAS SCALE 25.10 with an Intel CPU and SATA drives.
-  AMD and NVMe temperatures are supported in the script but untested. Other Linux servers with ZFS may work.
-
-## Setup
-
-Use a NAS account that has a home folder and is allowed to log in over SSH. It doesn't need admin rights.
-In PowerShell, from this folder, with `user@nas-address` replaced by yours:
-
-1. **Connect once** and check that the fingerprint is really your NAS before you accept it. The skin refuses hosts
-   Windows doesn't know.
-
-   ```powershell
-   ssh user@nas-address
-   ```
-
-2. **Make a key just for the skin.** Leave the passphrase empty, because the skin runs unattended.
-
-   ```powershell
-   ssh-keygen -t ed25519 -C rainmeter-stats -f "$env:USERPROFILE\.ssh\nas_rainmeter"
-   ```
-
-3. **Copy the stats script to the NAS and authorise the key for that script only.**
-
-   ```powershell
-   scp server/nas-stats.sh user@nas-address:nas-stats.sh
-   $pub = Get-Content "$env:USERPROFILE\.ssh\nas_rainmeter.pub"
-   "restrict,command=`"bash ~/nas-stats.sh`" $pub" | ssh user@nas-address "umask 077; mkdir -p ~/.ssh; (echo; tr -d '\r') >> ~/.ssh/authorized_keys"
-   ```
-
-4. **Test it.** This should print a list of stats ending in `end`:
-
-   ```powershell
-   ssh -i "$env:USERPROFILE\.ssh\nas_rainmeter" -o IdentitiesOnly=yes user@nas-address
-   ```
-
-5. **Install the skin.** Copy the `ArdaNAS` folder into your Rainmeter `Skins` folder, set `Host`, `WebUI` and
-   `Pool` at the top of `ArdaNAS.ini`, then choose *Refresh all* in Rainmeter and load it.
-
-Right-click the skin to switch themes or preview each state. Double-click it to open the NAS web page.
-
-## Security
-
-- The key is limited by `restrict,command=...`: it can only run the stats script. It can't open a shell, copy files
-  or forward ports. The script is read-only, takes no input and needs no root access.
-- The private key has no passphrase, so anyone who copies it can read these stats. Keep it out of synced folders.
-- To revoke access, delete the `rainmeter-stats` line from `~/.ssh/authorized_keys` on the NAS.
-- Themes can include Lua code that runs on your PC. Only install themes you trust.
-- Each refresh (every 15 seconds by default) is a new SSH login in the NAS's logs. Raise `Poll` for fewer.
-
-## Troubleshooting
-
-- **Unreachable, but the NAS is up:** run the test in step 4. On TrueNAS, editing the user in the web page may
-  rewrite `authorized_keys` and drop the key; if so, repeat step 3.
-- **"... MISSING":** `Pool` must match your pool's name exactly.
-- Up to three drives are shown.
-
-## Making a theme
-
-Each folder in `ArdaNAS/@Resources/Themes` is a theme: `theme.inc` holds the colours, wording and layout, and an
-optional `theme.lua` can define `ThemeUpdate(d, set)` for custom behaviour. Copy one, then add it to the menu at the
-top of `ArdaNAS.ini`. `tools/make-art.py` regenerates the Middle-earth artwork.
+Themes can include Lua code that runs on your PC. Only install themes you trust.
 
 ## Licence
 
 Code and artwork are under the [MIT licence](LICENSE). The fonts (Almendra, Marcellus, Uncial Antiqua) are under the
-SIL Open Font License; see the `OFL` files in `ArdaNAS/@Resources/Fonts`.
+SIL Open Font License; see the `OFL` files in each skin's `@Resources/Fonts`.
 
-An unofficial fan project, not affiliated with or endorsed by the Tolkien Estate, Middle-earth Enterprises, TrueNAS
-or Rainmeter.
+An unofficial fan project, not affiliated with or endorsed by the Tolkien Estate, Middle-earth Enterprises, TrueNAS,
+Anthropic, GitHub or Rainmeter.
