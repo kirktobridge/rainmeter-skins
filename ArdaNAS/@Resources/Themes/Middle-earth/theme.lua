@@ -19,6 +19,7 @@ function ThemeUpdate(d, set)
   set('Darkness', d.state == 'unreachable' and 255 or 0)
   if d.state == 'unreachable' then
     set('Quest', 'The way is shut')
+    set('QuestColor', '#Text#')
     set('Writing', 0)
     return
   end
@@ -28,5 +29,19 @@ function ThemeUpdate(d, set)
   local place
   for _, p in ipairs(road) do if day >= p[1] then place = p[2] end end
   set('Quest', 'Day ' .. day .. ': ' .. place)
+  set('QuestColor', '#Text#')
+  -- while your jobs run, their errand takes the place of the day's journey
+  local run, done, failed = {}, {}, {}
+  for _, j in ipairs(d.jobs) do
+    local t = j.state == 'run' and run or j.state == 'ok' and done or failed
+    t[#t + 1] = j.name
+  end
+  local function errand(words, t, color)
+    set('Quest', words .. table.concat(t, ', '))
+    set('QuestColor', color)
+  end
+  if #run > 0 then errand('Errand afoot: ', run, '#Gold#')
+  elseif #failed > 0 then errand('Errand failed: ', failed, '#Bad#')
+  elseif #done > 0 then errand('Errand done: ', done, '#Good#') end
   set('Road', string.format('%.4f', math.min(1, d.uptime / 86400 / QUEST)))
 end

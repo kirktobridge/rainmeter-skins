@@ -79,6 +79,13 @@ The skin can show the age and size of a nightly backup, amber if the last run fa
 good one. Point `backup_status` in `server/nas-stats.sh` at a file your backup job writes, holding `last_success=`
 (Unix time), `result=` (`ok` or `fail`) and `bytes=`. Without that file the line stays hidden.
 
+## Running jobs (TrueNAS only)
+
+The skin shows your cron, replication, cloud sync, rsync and scrub jobs while they run, and for a minute after they
+finish, so quick ones aren't missed. Jobs are named by their description, up to the first colon. TrueNAS only lists
+other users' jobs to accounts with admin rights, so with a plain account only scrubs show. Snapshots are instant and
+aren't listed.
+
 ## Making a theme
 
 Each folder in `@Resources/Themes` is a theme: `theme.inc` holds the colours, wording and layout, and an

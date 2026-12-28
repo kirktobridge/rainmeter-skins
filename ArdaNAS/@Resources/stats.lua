@@ -1,5 +1,6 @@
 local prev, fails = nil, 0
 local cpuNow, lastRaw = 0, ''
+local jobs = {}                -- each is {state = 'run', 'ok' or 'fail', name = ...}
 
 local function set(k, v) SKIN:Bang('!SetVariable', k, tostring(v)) end
 
@@ -26,7 +27,7 @@ local function show(state, detail, uptime)
   set('StatusDetail', detail or '')
   set('Status', (SKIN:GetVariable(names[state]):gsub('{detail}', function() return detail or '' end)))
   set('StatusColor', colors[state])
-  if ThemeUpdate then ThemeUpdate({ state = state, uptime = uptime or 0, cpu = cpuNow }, set) end
+  if ThemeUpdate then ThemeUpdate({ state = state, uptime = uptime or 0, cpu = cpuNow, jobs = jobs }, set) end
 end
 
 function Initialize()
@@ -40,7 +41,7 @@ function Update() return fails end
 -- Called by MeasureFetch when a poll finishes
 function Parse()
   -- Keep only plain characters, so nothing the NAS sends can act as Rainmeter syntax
-  lastRaw = (SKIN:GetMeasure('MeasureFetch'):GetStringValue() or ''):gsub('[^%w%.%-_:|\r\n ]', '')
+  lastRaw = (SKIN:GetMeasure('MeasureFetch'):GetStringValue() or ''):gsub('[^%w%.%-_:%%|\r\n ]', '')
   Process(lastRaw)
 end
 
@@ -51,17 +52,20 @@ function Preview(kind)
   local raw = lastRaw
   if kind == 'warn' then raw = raw:gsub('(disk|%w+|%d|)%d+', '%151000', 1)
   elseif kind == 'backup' then raw = raw:gsub('backup|%-?%d+', 'backup|259200', 1)
+  elseif kind == 'jobs' then raw = 'job|run|Nightly backup|35\njob|run|Tank scrub 45%|0\n' .. raw
   elseif kind == 'bad' then raw = raw:gsub('|ONLINE', '|DEGRADED', 1) end
   Process(raw, kind == 'busy' and 82 or nil)
 end
 
 function Process(out, fakeCpu)
   local rows, disks, pools = {}, {}, {}
+  jobs = {}
   for line in out:gmatch('[^\r\n]+') do
     local f = {}
     for p in line:gmatch('[^|]+') do f[#f + 1] = p end
     if f[1] == 'disk' then disks[#disks + 1] = f
     elseif f[1] == 'pool' then pools[#pools + 1] = f
+    elseif f[1] == 'job' and f[3] then jobs[#jobs + 1] = { state = f[2], name = f[3] }
     elseif f[1] then rows[f[1]] = f end
   end
 
@@ -153,6 +157,14 @@ function Process(out, fakeCpu)
   else
     set('BackupText', '')
   end
+
+  -- Running jobs, or if there are none, those that finished in the last minute
+  local running, finished = {}, {}
+  for _, j in ipairs(jobs) do
+    if j.state == 'run' then running[#running + 1] = j.name
+    else finished[#finished + 1] = j.name .. (j.state == 'ok' and ' done' or ' failed') end
+  end
+  set('JobText', #running > 0 and table.concat(running, ', ') or #finished > 0 and table.concat(finished, ', ') or 'none running')
 
   local degraded, found
   for _, p in ipairs(pools) do

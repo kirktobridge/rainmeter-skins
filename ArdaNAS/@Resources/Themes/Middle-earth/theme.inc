@@ -17,6 +17,7 @@ FirstBeacon=0
 OtherBeacons=0
 Darkness=0
 Quest=
+QuestColor=#Text#
 Road=0
 Writing=0
 
@@ -115,9 +116,12 @@ Meter=String
 MeterStyle=Body
 X=150
 Y=177
+W=264
+H=16
+ClipString=1
 StringAlign=Center
 Text=#Quest#
-FontColor=#Text#,#Dim#
+FontColor=#QuestColor#,#Dim#
 
 [Road]
 Meter=Shape
