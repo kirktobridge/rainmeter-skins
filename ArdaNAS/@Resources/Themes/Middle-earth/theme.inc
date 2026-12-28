@@ -273,11 +273,21 @@ Shape2=Rectangle 2,2,(Max(4,146*#PoolPct#/100)),4,2 | Fill Color #PoolColor#,#Di
 Meter=String
 MeterStyle=Number
 X=128
-Y=330
+Y=327
 StringAlign=Left
 Text=#Pool# pool #PoolText#
 FontSize=8
 FontColor=#Muted#,#Dim#
+
+[BackupS]
+Meter=String
+MeterStyle=Number
+X=128
+Y=338
+StringAlign=Left
+Text=#BackupText#
+FontSize=8
+FontColor=#BackupColor#,#Dim#
 
 [NetL]
 Meter=String

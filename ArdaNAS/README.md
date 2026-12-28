@@ -73,6 +73,12 @@ Right-click the skin to switch themes or preview each state. Double-click it to 
 - **"... MISSING":** `Pool` must match your pool's name exactly.
 - Up to three drives are shown.
 
+## Backup line (optional)
+
+The skin can show the age and size of a nightly backup, amber if the last run failed and red after 2 days without a
+good one. Point `backup_status` in `server/nas-stats.sh` at a file your backup job writes, holding `last_success=`
+(Unix time), `result=` (`ok` or `fail`) and `bytes=`. Without that file the line stays hidden.
+
 ## Making a theme
 
 Each folder in `@Resources/Themes` is a theme: `theme.inc` holds the colours, wording and layout, and an

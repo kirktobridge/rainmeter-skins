@@ -50,6 +50,7 @@ function Preview(kind)
   if lastRaw == '' then return end
   local raw = lastRaw
   if kind == 'warn' then raw = raw:gsub('(disk|%w+|%d|)%d+', '%151000', 1)
+  elseif kind == 'backup' then raw = raw:gsub('backup|%-?%d+', 'backup|259200', 1)
   elseif kind == 'bad' then raw = raw:gsub('|ONLINE', '|DEGRADED', 1) end
   Process(raw, kind == 'busy' and 82 or nil)
 end
@@ -134,6 +135,23 @@ function Process(out, fakeCpu)
       set('DiskTemp' .. i, '--')
       set('DiskColor' .. i, '#Muted#')
     end
+  end
+
+  -- Optional: age in seconds of the last good backup (-1 = never), its size, and the last result
+  local b = rows.backup
+  local age = b and tonumber(b[2])
+  if age then
+    local ago = age < 0 and 'none yet' or age < 3600 and 'just now'
+        or age < 172800 and string.format('%dh ago', math.floor(age / 3600))
+        or string.format('%dd ago', math.floor(age / 86400))
+    local bytes = tonumber(b[3]) or 0
+    local size = bytes >= 1e9 and string.format('%.1f GB', bytes / 1e9) or string.format('%.0f MB', bytes / 1e6)
+    local s = age >= 172800 and 2 or (age < 0 or b[4] ~= 'ok') and 1 or 0
+    set('BackupText', 'GitHub backup ' .. ago .. (age >= 0 and ', ' .. size or ''))
+    set('BackupColor', s == 0 and '#Muted#' or level(s, 1, 2))
+    note(s, 1, 2, s == 2 and 'GitHub backup ' .. ago or age < 0 and 'no GitHub backup yet' or 'GitHub backup failed')
+  else
+    set('BackupText', '')
   end
 
   local degraded, found

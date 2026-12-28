@@ -29,4 +29,9 @@ i=$(ip route show default | awk '{for(k=1;k<NF;k++) if($k=="dev"){print $(k+1); 
 rx=$(cat "/sys/class/net/$i/statistics/rx_bytes" 2>/dev/null)
 tx=$(cat "/sys/class/net/$i/statistics/tx_bytes" 2>/dev/null)
 echo "net|${rx:-0}|${tx:-0}"
+# Optional: GitHub backup age (seconds since the last good run, -1 = never), size and last result
+backup_status=/mnt/tank/github-backup/status/status.txt
+if [ -r "$backup_status" ]; then
+  awk -F= -v now="$(date +%s)" '{v[$1]=$2} END{l=v["last_success"]+0; print "backup|"(l>0?now-l:-1)"|"(v["bytes"]+0)"|"(v["result"]=="ok"?"ok":"fail")}' "$backup_status"
+fi
 echo "end"

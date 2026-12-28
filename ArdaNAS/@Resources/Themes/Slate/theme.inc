@@ -34,7 +34,7 @@ DynamicVariables=1
 
 [Back]
 Meter=Shape
-Shape=Rectangle 0,0,280,336,10 | Fill Color 20,23,28,225 | Stroke Color 255,255,255,25
+Shape=Rectangle 0,0,280,352,10 | Fill Color 20,23,28,225 | Stroke Color 255,255,255,25
 
 [Dot]
 Meter=Shape
@@ -163,25 +163,34 @@ Y=217
 FontSize=8
 Text=#PoolText#
 
+[BackupT]
+Meter=String
+MeterStyle=Label
+X=16
+Y=232
+FontSize=8
+FontColor=#BackupColor#,#Dim#
+Text=#BackupText#
+
 [NetL]
 Meter=String
 MeterStyle=Label
 X=16
-Y=240
+Y=256
 Text=Network
 
 [NetV]
 Meter=String
 MeterStyle=Value
 X=264
-Y=239
+Y=255
 Text=[\x2193] #NetDown#   [\x2191] #NetUp#
 
 [T0V]
 Meter=String
 MeterStyle=Value
 X=47
-Y=272
+Y=288
 FontSize=13
 StringAlign=Center
 FontColor=#CpuTempColor#,#Dim#
@@ -191,7 +200,7 @@ Text=#CpuTemp#[\xB0]C
 Meter=String
 MeterStyle=Label
 X=47
-Y=297
+Y=313
 FontSize=8
 StringAlign=Center
 Text=CPU
@@ -200,7 +209,7 @@ Text=CPU
 Meter=String
 MeterStyle=Value
 X=109
-Y=272
+Y=288
 FontSize=13
 StringAlign=Center
 FontColor=#DiskColor1#,#Dim#
@@ -210,7 +219,7 @@ Text=#DiskTemp1#[\xB0]C
 Meter=String
 MeterStyle=Label
 X=109
-Y=297
+Y=313
 FontSize=8
 StringAlign=Center
 Text=#Disk1#
@@ -219,7 +228,7 @@ Text=#Disk1#
 Meter=String
 MeterStyle=Value
 X=171
-Y=272
+Y=288
 FontSize=13
 StringAlign=Center
 FontColor=#DiskColor2#,#Dim#
@@ -229,7 +238,7 @@ Text=#DiskTemp2#[\xB0]C
 Meter=String
 MeterStyle=Label
 X=171
-Y=297
+Y=313
 FontSize=8
 StringAlign=Center
 Text=#Disk2#
@@ -238,7 +247,7 @@ Text=#Disk2#
 Meter=String
 MeterStyle=Value
 X=233
-Y=272
+Y=288
 FontSize=13
 StringAlign=Center
 FontColor=#DiskColor3#,#Dim#
@@ -248,7 +257,7 @@ Text=#DiskTemp3#[\xB0]C
 Meter=String
 MeterStyle=Label
 X=233
-Y=297
+Y=313
 FontSize=8
 StringAlign=Center
 Text=#Disk3#
