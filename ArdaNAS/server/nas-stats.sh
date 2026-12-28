@@ -62,6 +62,30 @@ with Client() as c:
         name = t[0].get("description") or t[0].get("name") or t[0].get("desc") or j["method"]
         since = j["time_started"] if live else end
         row("run" if live else "ok" if j["state"] == "SUCCESS" else "fail", name, now - since.timestamp() if since else 0)
+    # What is scheduled next: next|<unix time>|<name>
+    from croniter import croniter
+    from datetime import datetime, timedelta
+    def upcoming(s, base):
+        it = croniter(f"{s['minute']} {s['hour']} {s['dom']} {s['month']} {s['dow']}", base)
+        for _ in range(2000):
+            d = it.get_next(datetime)
+            if s.get("begin", "00:00") <= d.strftime("%H:%M") <= s.get("end", "23:59"): return int(d.timestamp())
+    plan, snaps, here = [], {}, datetime.now()
+    for kind in KINDS.values():
+        for t in c.call(kind + ".query", [["enabled", "=", True]]):
+            if t.get("schedule"): plan.append((upcoming(t["schedule"], here), t.get("description") or t.get("name") or t.get("desc") or kind))
+    for t in c.call("pool.snapshottask.query", [["enabled", "=", True]]):
+        snaps.setdefault(upcoming(t["schedule"], here), []).append(t["dataset"].split("/")[-1])
+    plan += [(w, f"{len(n)} snapshots" if len(n) > 1 else f"{n[0]} snapshot") for w, n in snaps.items()]
+    begun = {p["name"]: (p.get("scan") or {}).get("start_time") for p in c.call("pool.query")}
+    for t in c.call("pool.scrub.query", [["enabled", "=", True]]):
+        # TrueNAS skips a scrub if the last one began less than `threshold` - 1 days ago
+        last = begun.get(t["pool_name"])
+        last = datetime.fromtimestamp(last.timestamp()) if last else here
+        plan.append((upcoming(t["schedule"], max(here, last + timedelta(days=t["threshold"] - 1))), f"{t['pool_name']} scrub"))
+    for when, name in sorted(p for p in plan if p[0]):
+        name = re.sub(r"[^A-Za-z0-9 ._%-]", "", name.split(":")[0]).strip()[:40]
+        if name: print(f"next|{when}|{name}")
 PY
 
 echo "end"

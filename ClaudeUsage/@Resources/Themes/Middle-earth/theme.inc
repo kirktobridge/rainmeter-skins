@@ -7,16 +7,28 @@ Warn=242,160,58
 Bad=236,84,44
 Art=#@#Themes\Middle-earth\
 StatusConnecting=Gazing into the palant[\xED]r
-StatusOk=The wizard's light burns bright
+StatusOk=The Golden Wood is at peace
 StatusWarn=The wizard grows weary
 StatusBad=Fly, you fools!
 StatusFull=You shall not pass!
-StatusUnreachable=Darkness has fallen
+StatusUnreachable=The Mirror shows nothing
+; set by daylight.lua: two scenes, how far one has faded into the other, and the daylight (0-255)
+SceneA=dusk
+SceneB=dusk
+Blend=0
+Light=0
 ; set by theme.lua
+Lamps=8
+LampsOn=0
 Staff=0
 Ember=0
 Balrog=0
 Darkness=0
+
+[MeasureDaylight]
+Measure=Script
+ScriptFile=#@#daylight.lua
+UpdateDivider=20
 
 [MeasureFlicker]
 Measure=Calc
@@ -47,9 +59,35 @@ FontColor=#Text#,#Dim#
 AntiAlias=1
 DynamicVariables=1
 
-[Panel]
+[SceneArtA]
 Meter=Image
-ImageName=#Art#panel#Rows#.png
+ImageName=#Art#scene-#SceneA#.png
+X=0
+Y=0
+DynamicVariables=1
+
+[SceneArtB]
+Meter=Image
+ImageName=#Art#scene-#SceneB#.png
+X=0
+Y=0
+ImageAlpha=#Blend#
+DynamicVariables=1
+
+[LampArt]
+Meter=Image
+ImageName=#Art#lamps#Lamps#.png
+X=0
+Y=0
+ImageAlpha=(#LampsOn#*(255-#Light#)/255)
+DynamicVariables=1
+
+[LampArtDay]
+Meter=Image
+ImageName=#Art#lamps#Lamps#-day.png
+X=0
+Y=0
+ImageAlpha=(#LampsOn#*#Light#/255)
 DynamicVariables=1
 
 [StaffArt]
@@ -57,7 +95,15 @@ Meter=Image
 ImageName=#Art#staff.png
 X=0
 Y=0
-ImageAlpha=(#Staff#*[MeasureFlicker]/100)
+ImageAlpha=(#Staff#*[MeasureFlicker]/100*(255-#Light#)/255)
+DynamicVariables=1
+
+[StaffArtDay]
+Meter=Image
+ImageName=#Art#staff-day.png
+X=0
+Y=0
+ImageAlpha=(#Staff#*[MeasureFlicker]/100*#Light#/255)
 DynamicVariables=1
 
 [EmberArt]
@@ -73,7 +119,15 @@ Meter=Image
 ImageName=#Art#balrog.png
 X=0
 Y=0
-ImageAlpha=(#Balrog#*[MeasureFlicker]/100)
+ImageAlpha=(#Balrog#*[MeasureFlicker]/100*(255-#Light#)/255)
+DynamicVariables=1
+
+[BalrogArtDay]
+Meter=Image
+ImageName=#Art#balrog-day.png
+X=0
+Y=0
+ImageAlpha=(#Balrog#*[MeasureFlicker]/100*#Light#/255)
 DynamicVariables=1
 
 [DarknessArt]
@@ -82,6 +136,14 @@ ImageName=#Art#darkness.png
 X=0
 Y=0
 ImageAlpha=#Darkness#
+DynamicVariables=1
+
+; clear at the top, so the scene shows through
+[Panel]
+Meter=Image
+ImageName=#Art#panel#Rows#.png
+X=0
+Y=0
 DynamicVariables=1
 
 [Title]

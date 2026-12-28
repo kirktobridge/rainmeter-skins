@@ -34,7 +34,7 @@ local function row(i, name, time, note, left, pct, color, url)
 end
 
 local function draw()
-  local now, running, queued = os.time(), 0, 0
+  local now, running, queued, runs = os.time(), 0, 0, {}
   for _, r in ipairs(active) do
     if r.status == 'in_progress' then running = running + 1 else queued = queued + 1 end
   end
@@ -51,8 +51,10 @@ local function draw()
           left = t < r.usual and 'about ' .. (r.usual - t < 60 and '1m' or math.ceil((r.usual - t) / 60) .. 'm') .. ' left' or 'over usual'
         end
         row(i, r.repo, clock(t), what, left, pct, '#Good#', r.url)
+        runs[i] = { going = true, pct = pct }
       else
         row(i, r.repo, waiting[r.status] or r.status, what, '', 0, '#Warn#', r.url)
+        runs[i] = { going = false, pct = 0 }
       end
     end
     SKIN:Bang((r or i == 1) and '!ShowMeterGroup' or '!HideMeterGroup', 'Row' .. i)
@@ -79,7 +81,7 @@ local function draw()
   set('SummaryColor', failed and '#Bad#' or '#Muted#')
   set('Status', SKIN:GetVariable(names[state]) or '')
   set('StatusColor', colors[state])
-  if ThemeUpdate then ThemeUpdate({ state = state, running = running, queued = queued }, set) end
+  if ThemeUpdate then ThemeUpdate({ state = state, running = running, queued = queued, runs = runs }, set) end
   set('Dim', failed and 110 or 255)
   SKIN:Bang('!UpdateMeter', '*')
   SKIN:Bang('!Redraw')

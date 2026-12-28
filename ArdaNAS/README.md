@@ -10,6 +10,10 @@ burns for a warning, all three are lit when something is badly wrong, and the Ey
 reached. Uptime follows Frodo's road: each day up is a day of the 184-day journey from Hobbiton to Mount Doom.
 The writing on the Ring glows with CPU load.
 
+The scenery also follows the time of day:
+
+![The Middle-earth theme at dawn, day, dusk and night](docs/hours.png)
+
 **Slate** is the plain theme:
 
 <img src="docs/slate.png" width="280" alt="The Slate theme">
@@ -79,12 +83,24 @@ The skin can show the age and size of a nightly backup, amber if the last run fa
 good one. Point `backup_status` in `server/nas-stats.sh` at a file your backup job writes, holding `last_success=`
 (Unix time), `result=` (`ok` or `fail`) and `bytes=`. Without that file the line stays hidden.
 
-## Running jobs (TrueNAS only)
+## Running and scheduled jobs (TrueNAS only)
 
 The skin shows your cron, replication, cloud sync, rsync and scrub jobs while they run, and for a minute after they
 finish, so quick ones aren't missed. Jobs are named by their description, up to the first colon. TrueNAS only lists
 other users' jobs to accounts with admin rights, so with a plain account only scrubs show. Snapshots are instant and
 aren't listed.
+
+It also lists the next four things scheduled, soonest first, in your PC's time zone. Snapshot tasks due at the same time
+are counted together. A scrub shows the date it will really run, since TrueNAS skips it if the last one was too recent.
+
+## Time of day
+
+The Middle-earth scenery follows the sun: dawn, day, dusk and night, fading from one to the next. Set `Zip` in
+`ArdaNAS.ini` to your US ZIP code and refresh the skin. Sunrise and sunset are worked out on your PC, with nothing sent
+anywhere. Without a ZIP code it assumes 6:30 and 19:00. Outside the US, add your own line to `@Resources/zips.lua`
+(for example `000=51.5,-0.1`) and use that number plus two digits, such as `00000`.
+
+To keep one time of day, right-click the skin and choose it under *Time*. Slate looks the same all day.
 
 ## Making a theme
 

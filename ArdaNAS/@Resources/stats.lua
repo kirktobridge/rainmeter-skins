@@ -14,6 +14,16 @@ local function level(v, warn, crit)
   return '#Good#'
 end
 
+-- "8:40 PM" today, then "tomorrow 3:00 AM", "Sun 12:00 AM", and "Jan 24" beyond a week
+local function clock(at)
+  local t, now = os.date('*t', at), os.date('*t')
+  local days = math.floor((os.time({ year = t.year, month = t.month, day = t.day, hour = 12 })
+      - os.time({ year = now.year, month = now.month, day = now.day, hour = 12 })) / 86400 + 0.5)
+  if days > 6 then return os.date('%b ', at) .. t.day end
+  local time = string.format('%d:%02d %s', (t.hour + 11) % 12 + 1, t.min, t.hour < 12 and 'AM' or 'PM')
+  return (days == 1 and 'tomorrow ' or days > 1 and os.date('%a ', at) or '') .. time
+end
+
 local function redraw()
   SKIN:Bang('!UpdateMeasure', 'MeasureCpu')
   SKIN:Bang('!UpdateMeter', '*')
@@ -60,11 +70,13 @@ end
 function Process(out, fakeCpu)
   local rows, disks, pools = {}, {}, {}
   jobs = {}
+  local plan = {}
   for line in out:gmatch('[^\r\n]+') do
     local f = {}
     for p in line:gmatch('[^|]+') do f[#f + 1] = p end
     if f[1] == 'disk' then disks[#disks + 1] = f
     elseif f[1] == 'pool' then pools[#pools + 1] = f
+    elseif f[1] == 'next' and f[3] and tonumber(f[2]) then plan[#plan + 1] = { at = tonumber(f[2]), name = f[3] }
     elseif f[1] == 'job' and f[3] then jobs[#jobs + 1] = { state = f[2], name = f[3] }
     elseif f[1] then rows[f[1]] = f end
   end
@@ -165,6 +177,17 @@ function Process(out, fakeCpu)
     else finished[#finished + 1] = j.name .. (j.state == 'ok' and ' done' or ' failed') end
   end
   set('JobText', #running > 0 and table.concat(running, ', ') or #finished > 0 and table.concat(finished, ', ') or 'none running')
+
+  -- The next four scheduled jobs, soonest first
+  local rowsShown = 4
+  for i = 1, rowsShown do
+    local p, name, when = plan[i], '', ''
+    if i == rowsShown and #plan > rowsShown then name = string.format('and %d more', #plan - rowsShown + 1)
+    elseif p then name, when = p.name, clock(p.at)
+    elseif i == 1 then name = 'Nothing scheduled' end
+    set('Next' .. i, name)
+    set('NextTime' .. i, when)
+  end
 
   local degraded, found
   for _, p in ipairs(pools) do

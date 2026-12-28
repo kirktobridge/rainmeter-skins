@@ -43,7 +43,7 @@ FontFace=Segoe UI Semibold
 FontSize=13
 FontColor=#Text#
 AntiAlias=1
-Text=Actions
+Text=GitHub Actions
 
 [Summary]
 Meter=String

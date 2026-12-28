@@ -3,7 +3,10 @@
 A themable [Rainmeter](https://www.rainmeter.net/) skin that shows the GitHub Actions runs in progress across all the
 repositories you can reach. With nothing running, it shows how the last run ended.
 
-In the **Middle-earth** theme one beacon of Gondor burns for each run in progress, and waiting runs smoulder.
+![The Middle-earth theme at dawn, day, dusk and night, with previewed runs](docs/hours.png)
+
+In the **Middle-earth** theme a rider of Rohan sets out from Edoras for each run, and crosses the plain as it
+progresses. Waiting runs are riders standing ready.
 **Slate** is the plain theme.
 
 ## Requirements
@@ -23,6 +26,15 @@ In the **Middle-earth** theme one beacon of Gondor burns for each run in progres
 2. Copy this `GitHubActions` folder into your Rainmeter `Skins` folder, choose *Refresh all* in Rainmeter and load it.
 
 Click a run to open it on GitHub. Right-click the skin to check now, switch themes or preview each state.
+
+## Time of day
+
+The Middle-earth scenery follows the sun: dawn, day, dusk and night, fading from one to the next. Set `Zip` in
+`GitHubActions.ini` to your US ZIP code and refresh the skin. Sunrise and sunset are worked out on your PC, with nothing sent
+anywhere. Without a ZIP code it assumes 6:30 and 19:00. Outside the US, add your own line to `@Resources/zips.lua`
+(for example `000=51.5,-0.1`) and use that number plus two digits, such as `00000`.
+
+To keep one time of day, right-click the skin and choose it under *Time*. Slate looks the same all day.
 
 ## Good to know
 

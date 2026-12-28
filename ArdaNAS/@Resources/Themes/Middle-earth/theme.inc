@@ -12,6 +12,11 @@ StatusOk=All is quiet in Middle-earth
 StatusWarn=A shadow stirs in the East
 StatusBad=The beacons are lit!
 StatusUnreachable=Darkness has fallen
+; set by daylight.lua: two scenes, how far one has faded into the other, and the daylight (0-255)
+SceneA=dusk
+SceneB=dusk
+Blend=0
+Light=0
 ; set by theme.lua
 FirstBeacon=0
 OtherBeacons=0
@@ -20,6 +25,11 @@ Quest=
 QuestColor=#Text#
 Road=0
 Writing=0
+
+[MeasureDaylight]
+Measure=Script
+ScriptFile=#@#daylight.lua
+UpdateDivider=20
 
 [MeasureFlicker]
 Measure=Calc
@@ -50,16 +60,35 @@ FontColor=#Text#,#Dim#
 AntiAlias=1
 DynamicVariables=1
 
-[Panel]
+[SceneArtA]
 Meter=Image
-ImageName=#Art#panel.png
+ImageName=#Art#scene-#SceneA#.png
+X=0
+Y=0
+DynamicVariables=1
+
+[SceneArtB]
+Meter=Image
+ImageName=#Art#scene-#SceneB#.png
+X=0
+Y=0
+ImageAlpha=#Blend#
+DynamicVariables=1
 
 [BeaconFirst]
 Meter=Image
 ImageName=#Art#beacon-first.png
 X=0
 Y=0
-ImageAlpha=(#FirstBeacon#*[MeasureFlicker]/100)
+ImageAlpha=(#FirstBeacon#*[MeasureFlicker]/100*(255-#Light#)/255)
+DynamicVariables=1
+
+[BeaconFirstDay]
+Meter=Image
+ImageName=#Art#beacon-first-day.png
+X=0
+Y=0
+ImageAlpha=(#FirstBeacon#*[MeasureFlicker]/100*#Light#/255)
 DynamicVariables=1
 
 [BeaconRest]
@@ -67,7 +96,15 @@ Meter=Image
 ImageName=#Art#beacon-rest.png
 X=0
 Y=0
-ImageAlpha=(#OtherBeacons#*[MeasureFlicker]/100)
+ImageAlpha=(#OtherBeacons#*[MeasureFlicker]/100*(255-#Light#)/255)
+DynamicVariables=1
+
+[BeaconRestDay]
+Meter=Image
+ImageName=#Art#beacon-rest-day.png
+X=0
+Y=0
+ImageAlpha=(#OtherBeacons#*[MeasureFlicker]/100*#Light#/255)
 DynamicVariables=1
 
 [Dark]
@@ -77,6 +114,13 @@ X=0
 Y=0
 ImageAlpha=#Darkness#
 DynamicVariables=1
+
+; clear at the top, so the scene shows through
+[Panel]
+Meter=Image
+ImageName=#Art#panel.png
+X=0
+Y=0
 
 [Title]
 Meter=String
@@ -393,3 +437,83 @@ Y=439
 StringAlign=Center
 Text=#Disk3#
 FontSize=8
+
+[PlanT]
+Meter=String
+MeterStyle=Strong
+X=150
+Y=470
+StringAlign=Center
+Text=Errands to come
+
+[Next1L]
+Meter=String
+MeterStyle=Number
+X=22
+Y=492
+StringAlign=Left
+Text=#Next1#
+FontSize=9
+
+[Next1V]
+Meter=String
+MeterStyle=Number
+X=278
+Y=492
+StringAlign=Right
+Text=#NextTime1#
+FontSize=9
+
+[Next2L]
+Meter=String
+MeterStyle=Number
+X=22
+Y=508
+StringAlign=Left
+Text=#Next2#
+FontSize=9
+
+[Next2V]
+Meter=String
+MeterStyle=Number
+X=278
+Y=508
+StringAlign=Right
+Text=#NextTime2#
+FontSize=9
+
+[Next3L]
+Meter=String
+MeterStyle=Number
+X=22
+Y=524
+StringAlign=Left
+Text=#Next3#
+FontSize=9
+
+[Next3V]
+Meter=String
+MeterStyle=Number
+X=278
+Y=524
+StringAlign=Right
+Text=#NextTime3#
+FontSize=9
+
+[Next4L]
+Meter=String
+MeterStyle=Number
+X=22
+Y=540
+StringAlign=Left
+Text=#Next4#
+FontSize=9
+
+[Next4V]
+Meter=String
+MeterStyle=Number
+X=278
+Y=540
+StringAlign=Right
+Text=#NextTime4#
+FontSize=9
